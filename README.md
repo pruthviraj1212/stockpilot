@@ -4,6 +4,10 @@ A purchasing workspace for a small warehouse. Compare projected demand with stoc
 
 ![Inventory overview with actual demand, forecast and replenishment suggestion](preview.png)
 
+[Mobile preview](mobile.png)
+
+Inspect daily values on the chart and compare on-hand units with the target. The gold marker shows the reorder point. At phone widths the inventory table becomes a list of product cards.
+
 ## Run locally
 
 Use Node.js 22.17+ with built-in SQLite. No npm dependencies. Some Node releases print an experimental SQLite warning.
