@@ -50,7 +50,10 @@ CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY,item INTEGER REFERENCES
   }
   const revision = () =>
     all("select coalesce(max(id),0) as n from ledger")[0].n;
-  function snapshot() {
+  // One entry per product. History imports, receipts and order changes
+  // invalidate only products whose planning inputs actually changed.
+  const plans = new Map();
+  function snapshot({ reuse = true } = {}) {
     const orders = all(
       "select orders.*,items.name,items.cost,items.supplier from orders join items on item=items.id order by orders.id desc",
     );
@@ -59,11 +62,22 @@ CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY,item INTEGER REFERENCES
       const incoming = orders
         .filter((o) => o.item === item.id)
         .reduce((s, o) => s + o.qty - o.received, 0);
+      const key = JSON.stringify([
+        item.history,
+        item.stock,
+        incoming,
+        item.lead,
+      ]);
+      let entry = plans.get(item.id);
+      if (!reuse || entry?.key !== key) {
+        entry = { key, value: plan(history, item.stock, incoming, item.lead) };
+        if (reuse) plans.set(item.id, entry);
+      }
       return {
         ...item,
         history,
         incoming,
-        ...plan(history, item.stock, incoming, item.lead),
+        ...structuredClone(entry.value),
       };
     });
     return {
