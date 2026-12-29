@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>StockPilot · Supply planning</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <header>
+    <strong class="logo"
+      ><svg
+        class="icon"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3z"
+        />
+        <path d="m7 16.5-4.74-2.85" />
+        <path d="m7 16.5 5-3" />
+        <path d="M7 16.5v5.17" />
+        <path
+          d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5z"
+        />
+        <path d="m17 16.5-5-3" />
+        <path d="m17 16.5 4.74-2.85" />
+        <path d="M17 16.5v5.17" />
+        <path
+          d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0z"
+        />
+        <path d="M12 8 7.26 5.15" />
+        <path d="m12 8 4.74-2.85" />
+        <path d="M12 13.5V8" /></svg
+      >StockPilot</strong
+    ><small class="caption">WORKSPACE</small>
+    <nav id="nav"></nav>
+    <div class="warehouse">
+      <svg
+        class="icon"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11" />
+        <path
+          d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"
+        />
+        <path d="M6 13h12" />
+        <path d="M6 17h12" /></svg
+      >Central warehouse<br /><span id="role" class="role"></span>
+    </div>
+  </header>
+  <main>
+    <div class="row">
+      <div>
+        <h1 id="title"></h1>
+        <p id="subtitle"></p>
+      </div>
+      <button class="push" onclick="downloadCSV()">
+        <svg
+          class="icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 15V3" />
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <path d="m7 10 5 5 5-5" /></svg
+        >Export CSV
+      </button>
+    </div>
+    <div id="summary"></div>
+    <div class="panel">
+      <div id="controls" class="row"></div>
+      <div id="tableBox" class="scroll"></div>
+    </div>
+  </main>
+  <dialog id="dlg">
+    <form id="form">
+      <h2 id="operation"></h2>
+      <p id="details"></p>
+      <br /><label
+        >Units<input type="number" min="1" required id="units"
+      /></label>
+      <p id="cost"></p>
+      <br /><button type="button" onclick="dlg.close()">Cancel</button>
+      <button class="primary">Confirm</button>
+    </form>
+  </dialog>
+
+  <dialog id="lab">
+    <div class="row">
+      <h2>Forecast lab</h2>
+      <button class="push" onclick="lab.close()">Close</button>
+    </div>
+    <div id="models"></div>
+    <form id="importer">
+      <h3>Replace daily demand history</h3>
+      <p>
+        Upload 42–365 daily unit counts in chronological order, separated by
+        commas or new lines. No header.
+      </p>
+      <input id="file" required type="file" accept=".csv,.txt" /><button
+        class="primary"
+      >
+        Import &amp; recalculate
+      </button>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script src="/static/app.js"></script>
+</html>

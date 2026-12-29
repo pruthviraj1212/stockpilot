@@ -45,3 +45,50 @@ test("returns and issues balance", (t) => {
   for (const kind of ["Issue", "Return"]) s.apply({ kind, id: 1, qty: 10 });
   assert.equal(s.snapshot().items[0].stock, 38);
 });
+import { access } from "./access.mjs";
+test("password required in production", () =>
+  assert.throws(() => access({ APP_ENV: "production" })));
+test("identifies roles and rejects bad credentials", () => {
+  const env = {
+    OPERATOR_PASSWORD: "example operator value",
+    VIEWER_PASSWORD: "example viewer value",
+  };
+  const role = access(env);
+  assert.equal(role(), null);
+  for (const name of ["operator", "viewer"]) {
+    const header =
+      "Basic " +
+      Buffer.from(name + ":" + env[name.toUpperCase() + "_PASSWORD"]).toString(
+        "base64",
+      );
+    assert.equal(role(header), name);
+    assert.equal(role(header.slice(0, -5)), null);
+  }
+});
+test("replay, conflicting payload and stale write", (t) => {
+  const s = setup(t);
+  const cmd = {
+    kind: "Issue",
+    id: 1,
+    qty: 5,
+    key: "stock-request-0001",
+    version: 0,
+  };
+  s.apply(cmd);
+  s.apply(cmd);
+  assert.equal(s.snapshot().items[0].stock, 33);
+  assert.throws(() => s.apply({ ...cmd, qty: 3 }), /conflict/);
+  assert.throws(
+    () => s.apply({ ...cmd, key: "stock-request-0002" }),
+    /changed/,
+  );
+  assert.equal(s.snapshot().revision, 1);
+});
+test("demand replacement recalculates and validates counts", (t) => {
+  const s = setup(t);
+  const cmd = { kind: "History", id: 1, qty: 60, history: Array(60).fill(8) };
+  s.apply(cmd);
+  assert.equal(s.snapshot().items[0].forecast[0], 8);
+  assert.throws(() => s.apply({ ...cmd, history: Array(60).fill(-1) }));
+  assert.equal(s.snapshot().items[0].stock, 38);
+});

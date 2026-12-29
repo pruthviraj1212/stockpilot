@@ -34,8 +34,16 @@ The chart shows 42 observed days and 14 projected days. The planner calculates 2
 
 ## Data contract
 
-GET `/api` returns products, forecasts, orders and the latest 100 ledger entries. POST `/api` accepts JSON such as `{"kind":"Purchase","id":1,"qty":30}`. Purchase, Issue and Return use a product id. Receive uses an order id. All quantities are positive integers. [store.mjs](store.mjs) performs validation, balance changes and ledger writes in one SQLite transaction.
+GET `/api` returns products, forecasts, orders and the latest 100 ledger entries. POST `/api` accepts JSON such as `{"kind":"Purchase","id":1,"qty":30,"key":"demo-purchase-0001","version":0}`. Purchase, Issue and Return use a product id. Receive uses an order id. All quantities are positive integers. [store.mjs](store.mjs) performs validation, balance changes and ledger writes in one SQLite transaction.
 
-## Scope
+## Forecast lab
 
-Single-user local portfolio simulation. Prices are whole USD. Demand history is fixed for repeatable comparisons. Movements change balances without retraining on new sales. Outstanding orders count toward stock position regardless of delivery date. No supplier messages or payments are sent. A hosted version would need access controls, deduplication of retried orders, dated inbound schedules and a sales feed.
+Open Forecast lab beside the chart to compare model errors. Import 42–365 daily whole-unit counts (0–100000 each) from CSV or text, oldest first, without headers or missing dates. Confirm replacement to recalculate forecasts and record the import. Historical demand is separate from stock movements. The catalog is seeded, and purchase orders stay internal.
+
+Every POST must carry the current snapshot revision in version and a unique key such as a UUID. Reuse the same payload and key on retry. Stale writes or conflicting keys return HTTP 409. History imports use kind History, the product id, an array named history and qty equal to the number of observations.
+
+## Deployment
+
+[Operations guide](OPERATIONS.md) · [Container build](Dockerfile) · [Compose service](compose.yaml)
+
+The default local demo runs on loopback without credentials. The container requires an operator password and supports a read-only viewer. Both modes seed fictional data. This project has no hosted service attached.

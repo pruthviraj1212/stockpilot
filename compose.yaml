@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?Set a strong operator password}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:-}
+    ports:
+      - "127.0.0.1:8102:8102"
+    volumes:
+      - storage:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  storage:
